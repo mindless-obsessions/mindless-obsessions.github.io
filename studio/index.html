@@ -16,4 +16,4 @@ byId('form').addEventListener('submit',async event=>{
  byId('content').innerHTML=await new Response(unpacked).text();byId('pw').value='';byId('gate').hidden=true;byId('content').hidden=false;byId('relock').onclick=()=>{lock();byId('pw').focus()};const binding=byId('content').querySelector('script[data-studio-controls]');if(binding){const script=document.createElement('script');script.textContent=binding.textContent;binding.replaceWith(script)}byId('relock').focus({preventScroll:true});
  }catch{byId('msg').textContent='Couldn’t unlock Hype HQ. Check your password and try again.'}finally{button.disabled=false}
 });
-</script></body></html>
+</script><script src="/studio/creator-ledger.js" defer></script></body></html>

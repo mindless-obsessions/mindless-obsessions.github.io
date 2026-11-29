@@ -1,0 +1,17 @@
+const test=require('node:test'),assert=require('node:assert/strict');
+const {parseLedger,summarize}=require('../studio/creator-ledger.js');
+const h='month,code,creator_name,platform,kind,buyers,robux_spent,net_robux,creator_cut_robux,payable_robux,paid_robux,paid_on,notes\n';
+const row='2026-11,SAMPLE,Sample,tiktok,creator,4,10000,7000,3500,1500,1000,2026-11-01,"note, safely quoted"\n';
+const read=s=>parseLedger(s,'2026-11.csv');
+test('valid cumulative ledger and owner review queue',()=>{const r=read(h+row);assert.equal(r[0].notes,'note, safely quoted');assert.equal(summarize(r).readyTotal,'1500');});
+test('duplicate codes refused',()=>assert.throws(()=>read(h+row+row),/duplicate/));
+test('month identity checked',()=>assert.throws(()=>read(h+row.replace('2026-11,SAMPLE','2026-10,SAMPLE')),/month/));
+test('unknown values not zero',()=>assert.throws(()=>read(h+row.replace(',4,',',,')),/amount/));
+test('house never paid',()=>assert.throws(()=>read(h+row.replace('SAMPLE','MINDLESS').replace(',creator,',',house,')),/House/));
+test('extra private columns refused',()=>assert.throws(()=>read(h.replace(',notes',',user_id,notes')+row),/columns/));
+test('unsafe large amounts refused',()=>assert.throws(()=>read(h+row.replace(',10000,',',9007199254740993,')),/amount/));
+test('inconsistent accounting refused',()=>assert.throws(()=>read(h+row.replace(',1500,',',3000,')),/totals/));
+test('unclosed CSV refused',()=>assert.throws(()=>read(h+row.slice(0,-2)),/quote/));
+test('empty export shows zero rows, not invented creators',()=>assert.equal(read(h).length,0));
+test('formula text remains inert text',()=>assert.equal(read(h+row.replace('Sample,tiktok','=1+1,tiktok'))[0].creator_name,'=1+1'));
+test('oversize and malformed filenames rejected',()=>{assert.throws(()=>parseLedger(h,'../x.csv'));assert.throws(()=>read('x'.repeat(2097153)),/2 MiB/);});
